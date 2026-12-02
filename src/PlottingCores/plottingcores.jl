@@ -6,57 +6,58 @@ using Downloads
 using ZipFile
 #download from zenodo
 
-const OUTPATH = "./data/FaciesMosaic.mat"
+const OUTPATH = "./data/FaciesMosaic.mat" # this is local file.
 
+# below is the code to download the data from Zenodo if you would like to plot from zenodo. Uncomment to use. 
 # const URL = "https://zenodo.org/records/20306840/files/Supplement.zip?download=1"
-# const TARGET_MAT = "Supplement/S7_STACKER_input_and_result/Results/FaciesMosaic.mat"
+# const TARGET_MAT = "Supplement/S7_STACKER_input_and_result/Results/Default_S0/FaciesMosaic.mat"
 # const OUTPATH = "src/Stacker/modelResults/FaciesMosaic.mat"
- const THRESHOLD = 0.02   # this number means no observational window applied. We also use 0.02, 0.05 and 0.1 for sensitivity test.
-# function download_and_extract_mat(url::String, target_mat::String, output_path::String)
-#     temp_zip = "temp_data.zip"
+const THRESHOLD = 0.02   # this number means no observational window applied. We also use 0.05 and 0.1 for sensitivity test.
+function download_and_extract_mat(url::String, target_mat::String, output_path::String)
+    temp_zip = "temp_data.zip"
     
-#     println("Downloading from Zenodo...")
-#     Downloads.download(url, temp_zip)
+    println("Downloading from Zenodo...")
+    Downloads.download(url, temp_zip)
 
-# is_zip = open(temp_zip, "r") do io
-#         if eof(io) return false end
-#         header = read(io, 2) # Read the first 2 bytes
-#         return header == [0x50, 0x4b] 
-#     end
+is_zip = open(temp_zip, "r") do io
+        if eof(io) return false end
+        header = read(io, 2) # Read the first 2 bytes
+        return header == [0x50, 0x4b] 
+    end
 
-#     if !is_zip
-#         content = read(temp_zip, String)
-#         rm(temp_zip)
-#         println("First 100 chars of downloaded file: ", first(content, 100))
-#         error("Downloaded file is NOT a zip. Check your Zenodo URL.")
-#     end
+    if !is_zip
+        content = read(temp_zip, String)
+        rm(temp_zip)
+        println("First 100 chars of downloaded file: ", first(content, 100))
+        error("Downloaded file is NOT a zip. Check your Zenodo URL.")
+    end
 
-#     zarchive = ZipFile.Reader(temp_zip)
-#     found = false
-#     try
-#         for f in zarchive.files
-#             if f.name == target_mat
-#                 println("Found $target_mat. Extracting...")
-#                 open(output_path, "w") do io
-#                     write(io, read(f))
-#                 end
-#                 found = true
-#                 break
-#             end
-#         end
-#     finally
-#         close(zarchive)
-#         rm(temp_zip)
-#     end
+    zarchive = ZipFile.Reader(temp_zip)
+    found = false
+    try
+        for f in zarchive.files
+            if f.name == target_mat
+                println("Found $target_mat. Extracting...")
+                open(output_path, "w") do io
+                    write(io, read(f))
+                end
+                found = true
+                break
+            end
+        end
+    finally
+        close(zarchive)
+        rm(temp_zip)
+    end
 
-#     if found
-#         return matread(output_path)
-#     else
-#         error("File $target_mat not found inside the zip.")
-#     end
-# end
+    if found
+        return matread(output_path)
+    else
+        error("File $target_mat not found inside the zip.")
+    end
+end
 
-# download_and_extract_mat(URL, TARGET_MAT, OUTPATH)
+#download_and_extract_mat(URL, TARGET_MAT, OUTPATH)
 
 data = matread("src/Stacker/modelResults/FaciesMosaic.mat")
 variables = keys(data)
